@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   apiService, loader, KEYS, COLORS, STATUSES, PRIORITIES,
@@ -541,14 +542,22 @@ function ConfirmModal({ title, message, confirmLabel = 'Delete', onConfirm, onCl
 export function ModalHost() {
   const { modal, closeModal } = useApp()
   if (!modal) return null
-  if (modal.type === 'course') return <CourseFormModal course={modal.course} onClose={closeModal} />
-  if (modal.type === 'task') return <TaskFormModal task={modal.task} courseId={modal.courseId} onClose={closeModal} />
-  return <ConfirmModal {...modal} onClose={closeModal} />
+
+  const content =
+    modal.type === 'course' ? (
+      <CourseFormModal course={modal.course} onClose={closeModal} />
+    ) : modal.type === 'task' ? (
+      <TaskFormModal task={modal.task} courseId={modal.courseId} onClose={closeModal} />
+    ) : (
+      <ConfirmModal {...modal} onClose={closeModal} />
+    )
+
+  return createPortal(content, document.body)
 }
 
 export function Toasts() {
   const { toasts, toast } = useApp()
-  return (
+  return createPortal(
     <div id="toast-root" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast toast-${t.type}${t.leaving ? ' leaving' : ''}`} role={t.type === 'error' ? 'alert' : 'status'}>
@@ -557,6 +566,7 @@ export function Toasts() {
           <button type="button" className="toast-close" aria-label="Dismiss notification" onClick={() => toast.dismiss(t.id)}>×</button>
         </div>
       ))}
-    </div>
+    </div>,
+    document.body
   )
 }

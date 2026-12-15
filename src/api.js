@@ -1,11 +1,10 @@
 import axios from 'axios'
 
-/* Simulated REST API on top of localStorage via Axios (~300 ms latency). */
+/* Real REST API connected to MockAPI.io via Axios */
 
-export const NETWORK_DELAY = 300
+const MOCK_API_BASE_URL = 'https://6b2175438adfc6ddf4fcd4b8.mockapi.io/api/v1'
+
 export const KEYS = {
-  courses: 'campusPlanner.courses.v1',
-  tasks: 'campusPlanner.tasks.v1',
   profile: 'campusPlanner.profile.v1',
   fail: 'campusPlanner.simulateFailure',
   theme: 'campusPlanner.theme',
@@ -73,34 +72,20 @@ export function dueText(t) {
   return `Due ${fmtDate(t.dueDate)} (in ${d} days)`
 }
 
-/* ------------------------------ Sample data ----------------------------- */
+/* ------------------------------ Sample seed ----------------------------- */
 function buildSeed() {
   const courses = [
-    { id: 'c_hci', name: 'Human-Computer Interaction', code: 'CS-301', description: 'User-centered interface design, wireframing, heuristic evaluation, and moderated usability testing methods.', instructor: 'Dr. Amara Okafor', credits: 3, semester: 'Fall 2026', schedule: 'Mon & Wed · 10:00–11:15', color: '#6366f1' },
-    { id: 'c_ds', name: 'Data Structures', code: 'CS-210', description: 'Balanced search trees, priority queues, hash tables, graph traversal algorithms, and runtime complexity analysis.', instructor: 'Prof. Daniel Reyes', credits: 4, semester: 'Fall 2026', schedule: 'Tue & Thu · 09:00–10:30', color: '#0ea5e9' },
-    { id: 'c_db', name: 'Database Systems', code: 'CS-340', description: 'Relational data modeling, normalization to BCNF, SQL query optimization, indexing, and transaction concurrency.', instructor: 'Dr. Mei Lin Zhao', credits: 3, semester: 'Fall 2026', schedule: 'Mon & Wed · 14:00–15:15', color: '#10b981' },
-    { id: 'c_se', name: 'Software Engineering', code: 'CS-405', description: 'Agile sprint planning, modular system architecture, automated unit testing, and collaborative CI/CD workflows.', instructor: 'Prof. Samuel Adeyemi', credits: 4, semester: 'Fall 2026', schedule: 'Tue & Thu · 13:30–15:00', color: '#f59e0b' },
+    { name: 'Human-Computer Interaction', code: 'CS-301', description: 'User-centered interface design, wireframing, heuristic evaluation, and moderated usability testing methods.', instructor: 'Dr. Amara Okafor', credits: 3, semester: 'Fall 2026', schedule: 'Mon & Wed · 10:00–11:15', color: '#6366f1' },
+    { name: 'Data Structures', code: 'CS-210', description: 'Balanced search trees, priority queues, hash tables, graph traversal algorithms, and runtime complexity analysis.', instructor: 'Prof. Daniel Reyes', credits: 4, semester: 'Fall 2026', schedule: 'Tue & Thu · 09:00–10:30', color: '#0ea5e9' },
+    { name: 'Database Systems', code: 'CS-340', description: 'Relational data modeling, normalization to BCNF, SQL query optimization, indexing, and transaction concurrency.', instructor: 'Dr. Mei Lin Zhao', credits: 3, semester: 'Fall 2026', schedule: 'Mon & Wed · 14:00–15:15', color: '#10b981' },
+    { name: 'Software Engineering', code: 'CS-405', description: 'Agile sprint planning, modular system architecture, automated unit testing, and collaborative CI/CD workflows.', instructor: 'Prof. Samuel Adeyemi', credits: 4, semester: 'Fall 2026', schedule: 'Tue & Thu · 13:30–15:00', color: '#f59e0b' },
   ]
-  const now = Date.now()
-  courses.forEach((c, i) => { c.createdAt = new Date(now - (4 - i) * 3600000).toISOString() })
-  const T = (id, courseId, title, description, offset, priority, status, idx) => ({
-    id, courseId, title, description, dueDate: addDaysISO(offset), priority, status,
-    createdAt: new Date(now - (13 - idx) * 600000).toISOString(),
-  })
   const tasks = [
-    T('t_01', 'c_hci', 'Usability study report', 'Write up findings from the 6 moderated sessions, including SUS scores and severity-rated issues.', 3, 'high', 'in-progress', 1),
-    T('t_02', 'c_hci', 'Low-fidelity prototype critique', 'Prepare feedback for two peer teams using the "I like / I wish / What if" format.', 6, 'medium', 'todo', 2),
-    T('t_03', 'c_hci', 'Heuristic evaluation of campus app', "Apply Nielsen's 10 heuristics to the campus mobile app and log violations.", -5, 'high', 'done', 3),
-    T('t_04', 'c_ds', 'Implement AVL tree', 'Insert, delete and rotations with unit tests. Submit via the course autograder.', 2, 'high', 'in-progress', 4),
-    T('t_05', 'c_ds', 'Problem set 7: graph traversals', 'BFS, DFS, and Dijkstra exercises from chapter 22.', 5, 'medium', 'todo', 5),
-    T('t_06', 'c_ds', 'Final exam prep: sorting & hashing', 'Review lecture notes, redo past exam questions, and build a one-page cheat sheet.', 9, 'high', 'todo', 6),
-    T('t_07', 'c_ds', 'Quiz 5: heaps and priority queues', '', -8, 'low', 'done', 7),
-    T('t_08', 'c_db', 'ER diagram for library system', 'Model members, loans, books, and authors with correct cardinalities.', -3, 'medium', 'done', 8),
-    T('t_09', 'c_db', 'SQL query optimization lab', 'Analyse EXPLAIN plans and add indexes to bring the report queries under 200 ms.', -1, 'high', 'todo', 9),
-    T('t_10', 'c_db', 'Normalization worksheet', 'Decompose the given schemas to 3NF and BCNF.', 4, 'low', 'in-progress', 10),
-    T('t_11', 'c_se', 'Sprint 3 retrospective', 'Collect team feedback and write action items for sprint 4.', 7, 'medium', 'todo', 11),
-    T('t_12', 'c_se', 'Unit tests for payment module', 'Reach 85% branch coverage and mock the payment gateway.', 1, 'high', 'in-progress', 12),
-    T('t_13', 'c_se', 'Project final presentation slides', 'Demo flow, architecture overview, lessons learned. 12 minutes max.', 12, 'medium', 'todo', 13),
+    { courseIdx: 0, title: 'Usability study report', description: 'Write up findings from the 6 moderated sessions, including SUS scores and severity-rated issues.', dueDate: addDaysISO(3), priority: 'high', status: 'in-progress' },
+    { courseIdx: 0, title: 'Low-fidelity prototype critique', description: 'Prepare feedback for two peer teams using the "I like / I wish / What if" format.', dueDate: addDaysISO(6), priority: 'medium', status: 'todo' },
+    { courseIdx: 1, title: 'Implement AVL tree', description: 'Insert, delete and rotations with unit tests. Submit via the course autograder.', dueDate: addDaysISO(2), priority: 'high', status: 'in-progress' },
+    { courseIdx: 2, title: 'SQL query optimization lab', description: 'Analyse EXPLAIN plans and add indexes to bring the report queries under 200 ms.', dueDate: addDaysISO(-1), priority: 'high', status: 'todo' },
+    { courseIdx: 3, title: 'Unit tests for payment module', description: 'Reach 85% branch coverage and mock the payment gateway.', dueDate: addDaysISO(1), priority: 'high', status: 'in-progress' },
   ]
   return { courses, tasks }
 }
@@ -115,7 +100,6 @@ export class ApiError extends Error {
 }
 
 /* ------------------------------- Loader --------------------------------- */
-/* Counts in-flight requests so the top progress bar can subscribe to it. */
 let pending = 0
 const listeners = new Set()
 const emit = () => listeners.forEach((fn) => fn(pending > 0))
@@ -125,84 +109,91 @@ export const loader = {
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
 }
 
-/* -------------------------- Storage & Validation ------------------------ */
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
-const uid = (p) => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
-
-function rawGet(key) {
-  try { return localStorage.getItem(key) } catch { throw new ApiError(500, 'Local storage is unavailable in this browser.') }
-}
-function write(key, rows) {
-  try { localStorage.setItem(key, JSON.stringify(rows)) } catch { throw new ApiError(507, 'Could not save data — browser storage is full or blocked.') }
-}
-function ensureSeeded() {
-  if (rawGet(KEYS.courses) === null || rawGet(KEYS.tasks) === null) {
-    const seed = buildSeed()
-    write(KEYS.courses, seed.courses)
-    write(KEYS.tasks, seed.tasks)
-  }
-}
-function read(key) {
-  ensureSeeded()
-  try { return JSON.parse(rawGet(key)) || [] } catch { throw new ApiError(500, 'Stored data is corrupted. Use "Reset sample data" in the footer to restore it.') }
-}
-
+/* ------------------------------ Validation ------------------------------ */
 const str = (x) => String(x == null ? '' : x).trim()
+const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
+const now = () => new Date().toISOString()
 
 function validateCourse(d) {
   const v = {
-    name: str(d.name), code: str(d.code).toUpperCase(), description: str(d.description),
-    instructor: str(d.instructor), credits: Number(d.credits), semester: str(d.semester),
-    schedule: str(d.schedule), color: String(d.color || COLORS[0]),
+    name: str(d.name),
+    code: str(d.code).toUpperCase(),
+    description: str(d.description),
+    instructor: str(d.instructor),
+    credits: d.credits ? Number(d.credits) : 3,
+    semester: str(d.semester) || 'Fall 2026',
+    schedule: str(d.schedule),
+    color: String(d.color || COLORS[0]),
   }
   if (v.name.length < 2) throw new ApiError(422, 'Course name must be at least 2 characters.')
   if (!v.code) throw new ApiError(422, 'Course code is required.')
-  if (!Number.isInteger(v.credits) || v.credits < 1 || v.credits > 6) throw new ApiError(422, 'Credits must be a whole number between 1 and 6.')
+  if (!Number.isInteger(v.credits) || v.credits < 1 || v.credits > 6) {
+    throw new ApiError(422, 'Credits must be a whole number between 1 and 6.')
+  }
   return v
 }
-function validateTask(d, courses) {
+
+function validateTask(d) {
   const v = {
-    title: str(d.title), description: str(d.description), courseId: String(d.courseId == null ? '' : d.courseId),
-    dueDate: String(d.dueDate == null ? '' : d.dueDate), priority: String(d.priority == null ? '' : d.priority),
-    status: String(d.status == null ? '' : d.status),
+    title: str(d.title),
+    description: str(d.description),
+    courseId: String(d.courseId == null ? '' : d.courseId),
+    dueDate: String(d.dueDate == null ? '' : d.dueDate),
+    priority: String(d.priority == null ? 'medium' : d.priority),
+    status: String(d.status == null ? 'todo' : d.status),
   }
   if (v.title.length < 2) throw new ApiError(422, 'Task title must be at least 2 characters.')
-  if (!courses.some((c) => c.id === v.courseId)) throw new ApiError(422, 'Please choose a valid course.')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dueDate) || isNaN(parseISO(v.dueDate).getTime())) throw new ApiError(422, 'Please enter a valid due date.')
+  if (!v.courseId) throw new ApiError(422, 'Please choose a valid course.')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dueDate) || isNaN(parseISO(v.dueDate).getTime())) {
+    throw new ApiError(422, 'Please enter a valid due date.')
+  }
   if (!PRIORITIES.some((p) => p.value === v.priority)) throw new ApiError(422, 'Invalid priority.')
   if (!STATUSES.some((s) => s.value === v.status)) throw new ApiError(422, 'Invalid status.')
   return v
 }
-function assertUniqueCode(list, code, exceptId) {
-  if (list.some((c) => c.id !== exceptId && c.code.toLowerCase() === code.toLowerCase()))
-    throw new ApiError(409, `A course with code ${code} already exists.`)
-}
 
 const DEFAULT_PROFILE = {
-  name: 'Alex Morgan', email: 'alex.morgan@university.edu', studentId: '20260417',
-  university: 'State University', major: 'Computer Science', level: 'Year 3',
-  landing: 'overview', defaultSort: 'due-asc', dueSoonDays: 7,
+  name: 'Omnia Hassan',
+  email: 'omnia.hassan@university.edu',
+  studentId: '20260417',
+  university: 'State University',
+  major: 'Computer Science',
+  level: 'Year 3',
+  landing: 'overview',
+  defaultSort: 'due-asc',
+  dueSoonDays: 7,
 }
+
 function readProfile() {
-  const raw = rawGet(KEYS.profile)
-  if (raw === null) return clone(DEFAULT_PROFILE)
-  try { return { ...DEFAULT_PROFILE, ...JSON.parse(raw) } } catch { return clone(DEFAULT_PROFILE) }
+  try {
+    const raw = localStorage.getItem(KEYS.profile)
+    if (raw === null) return clone(DEFAULT_PROFILE)
+    return { ...DEFAULT_PROFILE, ...JSON.parse(raw) }
+  } catch {
+    return clone(DEFAULT_PROFILE)
+  }
 }
+
 function validateProfile(d) {
   const v = {
-    name: str(d.name), email: str(d.email).toLowerCase(), studentId: str(d.studentId),
-    university: str(d.university), major: str(d.major), level: str(d.level) || 'Year 1',
-    landing: str(d.landing) || 'overview', defaultSort: str(d.defaultSort) || 'due-asc',
-    dueSoonDays: Number(d.dueSoonDays),
+    name: str(d.name),
+    email: str(d.email).toLowerCase(),
+    studentId: str(d.studentId),
+    university: str(d.university),
+    major: str(d.major),
+    level: str(d.level) || 'Year 1',
+    landing: str(d.landing) || 'overview',
+    defaultSort: str(d.defaultSort) || 'due-asc',
+    dueSoonDays: Number(d.dueSoonDays || 7),
   }
   if (v.name.length < 2) throw new ApiError(422, 'Full name must be at least 2 characters.')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) throw new ApiError(422, 'Please enter a valid email address.')
   if (!LEVELS.includes(v.level)) throw new ApiError(422, 'Invalid study level.')
   if (!LANDINGS.some((x) => x.value === v.landing)) throw new ApiError(422, 'Invalid landing page.')
   if (!TASK_SORTS.some((x) => x.value === v.defaultSort)) throw new ApiError(422, 'Invalid default sort.')
-  if (!Number.isInteger(v.dueSoonDays) || v.dueSoonDays < 1 || v.dueSoonDays > 30)
+  if (!Number.isInteger(v.dueSoonDays) || v.dueSoonDays < 1 || v.dueSoonDays > 30) {
     throw new ApiError(422, 'Due-soon window must be a whole number between 1 and 30 days.')
+  }
   return v
 }
 
@@ -210,128 +201,20 @@ function simulateFailure() {
   try { return localStorage.getItem(KEYS.fail) === '1' } catch { return false }
 }
 
-const now = () => new Date().toISOString()
-
-/* ======================= Axios Custom Mock Adapter ====================== */
-function routeRequest(method, url, payload) {
-  const cleanUrl = String(url || '').replace(/^\/+/, '')
-  const [resource, id] = cleanUrl.split('/')
-
-  // /courses
-  if (resource === 'courses') {
-    if (method === 'get' && !id) return read(KEYS.courses)
-    if (method === 'get' && id) {
-      const c = read(KEYS.courses).find((x) => x.id === id)
-      if (!c) throw new ApiError(404, 'Course not found.')
-      return c
-    }
-    if (method === 'post') {
-      const v = validateCourse(payload), list = read(KEYS.courses)
-      assertUniqueCode(list, v.code)
-      const item = { id: uid('c'), ...v, createdAt: now() }
-      list.push(item); write(KEYS.courses, list)
-      return item
-    }
-    if (method === 'put') {
-      const list = read(KEYS.courses), i = list.findIndex((x) => x.id === id)
-      if (i < 0) throw new ApiError(404, 'Course not found.')
-      const v = validateCourse(payload); assertUniqueCode(list, v.code, id)
-      list[i] = { ...v, id, createdAt: list[i].createdAt, updatedAt: now() }
-      write(KEYS.courses, list)
-      return list[i]
-    }
-    if (method === 'delete') {
-      const list = read(KEYS.courses), i = list.findIndex((x) => x.id === id)
-      if (i < 0) throw new ApiError(404, 'Course not found.')
-      list.splice(i, 1)
-      const all = read(KEYS.tasks), kept = all.filter((t) => t.courseId !== id)
-      write(KEYS.courses, list); write(KEYS.tasks, kept)
-      return { id, removedTasks: all.length - kept.length }
-    }
-  }
-
-  // /tasks
-  if (resource === 'tasks') {
-    if (method === 'get' && !id) return read(KEYS.tasks)
-    if (method === 'get' && id) {
-      const t = read(KEYS.tasks).find((x) => x.id === id)
-      if (!t) throw new ApiError(404, 'Task not found.')
-      return t
-    }
-    if (method === 'post') {
-      const v = validateTask(payload, read(KEYS.courses)), list = read(KEYS.tasks)
-      const item = { id: uid('t'), ...v, createdAt: now() }
-      list.push(item); write(KEYS.tasks, list)
-      return item
-    }
-    if (method === 'put') {
-      const list = read(KEYS.tasks), i = list.findIndex((x) => x.id === id)
-      if (i < 0) throw new ApiError(404, 'Task not found.')
-      const v = validateTask(payload, read(KEYS.courses))
-      list[i] = { ...v, id, createdAt: list[i].createdAt, updatedAt: now() }
-      write(KEYS.tasks, list)
-      return list[i]
-    }
-    if (method === 'patch') {
-      const list = read(KEYS.tasks), i = list.findIndex((x) => x.id === id)
-      if (i < 0) throw new ApiError(404, 'Task not found.')
-      const v = validateTask({ ...list[i], ...payload }, read(KEYS.courses))
-      list[i] = { ...list[i], ...v, updatedAt: now() }
-      write(KEYS.tasks, list)
-      return list[i]
-    }
-    if (method === 'delete') {
-      const list = read(KEYS.tasks), i = list.findIndex((x) => x.id === id)
-      if (i < 0) throw new ApiError(404, 'Task not found.')
-      list.splice(i, 1); write(KEYS.tasks, list)
-      return { id }
-    }
-  }
-
-  // /profile
-  if (resource === 'profile') {
-    if (method === 'get') return readProfile()
-    if (method === 'put') {
-      const item = { ...validateProfile(payload), updatedAt: now() }
-      write(KEYS.profile, item)
-      return item
-    }
-  }
-
-  // /reset
-  if (resource === 'reset' && method === 'post') {
-    const seed = buildSeed()
-    write(KEYS.courses, seed.courses); write(KEYS.tasks, seed.tasks)
-    return seed
-  }
-
-  throw new ApiError(404, `Endpoint not found: ${method.toUpperCase()} ${url}`)
-}
-
-async function localStorageAdapter(config) {
-  await sleep(NETWORK_DELAY)
-  if (simulateFailure()) {
-    throw new ApiError(503, 'Service unavailable (simulated network failure).')
-  }
-  const method = (config.method || 'get').toLowerCase()
-  const payload = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-  const data = clone(routeRequest(method, config.url, payload))
-  return {
-    data,
-    status: method === 'post' ? 201 : 200,
-    statusText: method === 'post' ? 'Created' : 'OK',
-    headers: {},
-    config,
-  }
-}
-
 /* ==================== Axios Instance & Interceptors ===================== */
 const http = axios.create({
-  baseURL: '/api',
-  adapter: localStorageAdapter,
+  baseURL: MOCK_API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache',
+  },
+  timeout: 10000,
 })
 
 http.interceptors.request.use((config) => {
+  if (simulateFailure()) {
+    return Promise.reject(new ApiError(503, 'Service unavailable (simulated network failure).'))
+  }
   loader.start()
   return config
 })
@@ -343,34 +226,110 @@ http.interceptors.response.use(
   },
   (error) => {
     loader.stop()
-    const err = error instanceof ApiError ? error : new ApiError(500, (error && error.message) || 'Unexpected error.')
-    return Promise.reject(err)
-  },
+    if (error instanceof ApiError) return Promise.reject(error)
+    const status = error.response?.status || 500
+    const message = error.response?.data?.message || error.message || 'Network error while connecting to MockAPI.'
+    return Promise.reject(new ApiError(status, message))
+  }
 )
+
+/* ------------------------------ Auto-Seed ------------------------------- */
+let seedingPromise = null
+
+async function ensureRemoteSeeded() {
+  if (seedingPromise) return seedingPromise
+  seedingPromise = (async () => {
+    const existingCourses = await http.get('/courses')
+    if (Array.isArray(existingCourses) && existingCourses.length === 0) {
+      await resetData()
+    }
+  })().finally(() => {
+    seedingPromise = null
+  })
+  return seedingPromise
+}
 
 /* ------------------------------ apiService ------------------------------ */
 const courses = {
-  getAll: () => http.get('/courses'),
+  getAll: async () => {
+    await ensureRemoteSeeded()
+    return http.get('/courses')
+  },
   getById: (id) => http.get(`/courses/${id}`),
-  create: (data) => http.post('/courses', data),
-  update: (id, data) => http.put(`/courses/${id}`, data),
-  remove: (id) => http.delete(`/courses/${id}`),
+  create: async (data) => {
+    const v = validateCourse(data)
+    const existing = await http.get('/courses')
+    if (existing.some((c) => c.code.toLowerCase() === v.code.toLowerCase())) {
+      throw new ApiError(409, `A course with code ${v.code} already exists.`)
+    }
+    return http.post('/courses', { ...v, createdAt: now(), updatedAt: now() })
+  },
+  update: async (id, data) => {
+    const v = validateCourse(data)
+    const existing = await http.get('/courses')
+    if (existing.some((c) => String(c.id) !== String(id) && c.code.toLowerCase() === v.code.toLowerCase())) {
+      throw new ApiError(409, `A course with code ${v.code} already exists.`)
+    }
+    return http.put(`/courses/${id}`, { ...v, updatedAt: now() })
+  },
+  remove: async (id) => {
+    await http.delete(`/courses/${id}`)
+    const allTasks = await http.get('/tasks')
+    const related = allTasks.filter((t) => String(t.courseId) === String(id))
+    await Promise.all(related.map((t) => http.delete(`/tasks/${t.id}`)))
+    return { id, removedTasks: related.length }
+  },
 }
 
 const tasks = {
-  getAll: () => http.get('/tasks'),
+  getAll: async () => {
+    await ensureRemoteSeeded()
+    return http.get('/tasks')
+  },
   getById: (id) => http.get(`/tasks/${id}`),
-  create: (data) => http.post('/tasks', data),
-  update: (id, data) => http.put(`/tasks/${id}`, data),
-  patch: (id, partial) => http.patch(`/tasks/${id}`, partial),
+  create: (data) => {
+    const v = validateTask(data)
+    return http.post('/tasks', { ...v, createdAt: now(), updatedAt: now() })
+  },
+  update: (id, data) => {
+    const v = validateTask(data)
+    return http.put(`/tasks/${id}`, { ...v, updatedAt: now() })
+  },
+  patch: async (id, partial) => {
+    const current = await http.get(`/tasks/${id}`)
+    const v = validateTask({ ...current, ...partial })
+    return http.put(`/tasks/${id}`, { ...current, ...v, updatedAt: now() })
+  },
   remove: (id) => http.delete(`/tasks/${id}`),
 }
 
 const profile = {
-  get: () => http.get('/profile'),
-  update: (data) => http.put('/profile', data),
+  get: async () => readProfile(),
+  update: async (data) => {
+    const item = { ...validateProfile(data), updatedAt: now() }
+    localStorage.setItem(KEYS.profile, JSON.stringify(item))
+    return item
+  },
 }
 
-const resetData = () => http.post('/reset')
+const resetData = async () => {
+  const [oldCourses, oldTasks] = await Promise.all([http.get('/courses'), http.get('/tasks')])
+  await Promise.all([
+    ...oldCourses.map((c) => http.delete(`/courses/${c.id}`)),
+    ...oldTasks.map((t) => http.delete(`/tasks/${t.id}`)),
+  ])
+  const seed = buildSeed()
+  const createdCourses = []
+  for (const c of seed.courses) {
+    createdCourses.push(await http.post('/courses', { ...c, createdAt: now(), updatedAt: now() }))
+  }
+  const createdTasks = []
+  for (const t of seed.tasks) {
+    const courseId = createdCourses[t.courseIdx]?.id || createdCourses[0]?.id
+    const { courseIdx, ...rest } = t
+    createdTasks.push(await http.post('/tasks', { ...rest, courseId, createdAt: now(), updatedAt: now() }))
+  }
+  return { courses: createdCourses, tasks: createdTasks }
+}
 
 export const apiService = { courses, tasks, profile, resetData }
