@@ -1,1 +1,69 @@
-/* CourseDetails styles */
+/* CourseDetails styles — كل حاجة هنا تبدأ بـ .course-details عشان ما تأثرش على صفحات تانية */
+
+.course-details .cd-desc { margin-bottom: 16px; }
+
+.course-details .cd-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.course-details .cd-overdue b { color: var(--danger); }
+
+/* عنوان "Tasks in this course" والتابات */
+.course-details .cd-tasks-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0 14px;
+}
+.course-details .cd-tasks-head h2 { font-size: 22px; }
+
+/* قائمة التاسكات: عمودين على الشاشة الكبيرة وعمود على الموبايل */
+.course-details .cd-task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+/* كارت التاسك (TaskItem) جوه الصفحة دي */
+.course-details .task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--card-border, var(--border));
+  border-top: 4px solid var(--course);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.course-details .task .check {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  font-weight: 700;
+}
+.course-details .task.is-done .check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.course-details .task-main { flex: 1; min-width: 0; }
+.course-details .task-title { font-weight: 600; }
+.course-details .task.is-done .task-title a { text-decoration: line-through; color: var(--muted); }
+.course-details .task-desc { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.course-details .task-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+.course-details .task-actions { width: 100%; display: flex; justify-content: flex-end; gap: 8px; }
