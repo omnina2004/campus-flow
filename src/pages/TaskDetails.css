@@ -1,1 +1,204 @@
 /* TaskDetails styles */
+.task-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.td-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.td-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.td-course-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.td-course-link {
+  color: var(--course, #0ea5e9);
+  text-decoration: none;
+}
+
+.td-course-link:hover {
+  text-decoration: underline;
+}
+
+.td-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.td-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.15rem;
+}
+
+.td-due {
+  font-size: 0.875rem;
+  color: var(--muted, #64748b);
+}
+
+.td-due.overdue {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.td-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* الشبكة */
+.td-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.td-col-main,
+.td-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.td-card {
+  padding: 1.25rem 1.4rem;
+}
+
+.td-card h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.td-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* أزرار تحديث الحالة */
+.td-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.td-status-btn {
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface, #ffffff);
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.td-status-btn:hover:not(:disabled) {
+  border-color: var(--primary, #7c3aed);
+}
+
+.td-status-btn.is-active {
+  background: var(--primary, #7c3aed);
+  border-color: var(--primary, #7c3aed);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+}
+
+.td-status-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* قائمة التفاصيل */
+.td-details-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.td-detail-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+.td-detail-row dt {
+  color: var(--muted, #64748b);
+  font-weight: 500;
+}
+
+.td-detail-row dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* قائمة التاسكات الأخرى في نفس الكورس */
+.td-related-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.td-related-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface-2, rgba(148, 163, 184, 0.06));
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.td-related-item:hover {
+  border-color: var(--primary, #7c3aed);
+}
+
+.td-related-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* استجابة للشاشات الصغيرة */
+@media (max-width: 900px) {
+  .td-grid {
+    grid-template-columns: 1fr;
+  }
+}

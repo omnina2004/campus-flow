@@ -191,32 +191,10 @@ export function AppProvider({ children }) {
       },
     })
   }
-  function confirmResetData() {
-    openConfirm({
-      title: 'Reset sample data?',
-      confirmLabel: 'Reset data',
-      message: <>This replaces <strong>all</strong> your courses and tasks with the original sample data.</>,
-      onConfirm: async () => {
-        const res = await run(() => apiService.resetData(), 'Sample data restored')
-        if (!res.ok) return
-        setCourses(res.data.courses); setTasks(res.data.tasks)
-        setFilters({ ...DEFAULT_FILTERS }); setLoadError(null)
-      },
-    })
-  }
   async function saveProfile(data) {
     const res = await run(() => apiService.profile.update(data), 'Profile saved')
     if (res.ok) { setProfile(res.data); setFilters((f) => ({ ...f, sort: res.data.defaultSort })) }
     return res
-  }
-  function exportData() {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), profile, courses, tasks }, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'campus-planner-export.json'
-    document.body.appendChild(a); a.click(); a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    toast.success('Data exported')
   }
   const reload = () => { setLoaded(false); loadAll(false) }
 
@@ -228,8 +206,8 @@ export function AppProvider({ children }) {
     courseById, courseStats,
     setCourses, setTasks,
     saveCourse, saveTask, patchTask, toggleTask, setTaskStatus,
-    confirmDeleteCourse, confirmDeleteTask, confirmResetData,
-    saveProfile, exportData,
+    confirmDeleteCourse, confirmDeleteTask,
+    saveProfile,
   }
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
